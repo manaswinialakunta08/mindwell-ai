@@ -11,13 +11,6 @@ MindWell AI is a full-stack student wellness project that estimates a mental hea
 
 The project is intended for educational and wellness-awareness use. It does not diagnose mental health conditions or replace professional care.
 
-## Live Demo
-
-| Service | Link |
-|---|---|
-| Frontend | `https://<your-vercel-deployment>.vercel.app` *(deployment URL not provided)* |
-| Backend API | [mindwell-ai-1.onrender.com](https://mindwell-ai-1.onrender.com) |
-| Interactive API docs | [mindwell-ai-1.onrender.com/docs](https://mindwell-ai-1.onrender.com/docs) |
 
 ## Project Overview
 
