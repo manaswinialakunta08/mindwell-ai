@@ -1,256 +1,230 @@
-# MindWell AI
+# MindWell AI — Student Mental Health Prediction System
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=20232A)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Random%20Forest-6B5B95)](https://scikit-learn.org/)
+[![Frontend Deployment](https://img.shields.io/badge/Frontend-Vercel-black?logo=vercel&logoColor=white)](https://vercel.com/)
+[![Backend Deployment](https://img.shields.io/badge/Backend-Render-46E3B7?logo=render&logoColor=20232A)](https://render.com/)
 
-MindWell AI is a full-stack, educational wellness assessment application that estimates a student's mental health score from lifestyle, academic, and demographic inputs. It combines a modern React interface with a FastAPI backend and a preserved Scikit-learn Random Forest pipeline.
+MindWell AI is a full-stack student wellness project that estimates a mental health score from reported academic habits, lifestyle patterns, and social media use. A React interface collects an assessment, and a FastAPI service validates the inputs and returns a prediction from a trained Random Forest regression pipeline.
 
-> **Important:** MindWell AI is not a medical device and does not provide diagnosis or treatment recommendations. It is intended only for educational and wellness-awareness purposes.
+The project is intended for educational and wellness-awareness use. It does not diagnose mental health conditions or replace professional care.
 
----
+## Live Demo
 
-## Highlights
+| Service | Link |
+|---|---|
+| Frontend | `https://<your-vercel-deployment>.vercel.app` *(deployment URL not provided)* |
+| Backend API | [mindwell-ai-1.onrender.com](https://mindwell-ai-1.onrender.com) |
+| Interactive API docs | [mindwell-ai-1.onrender.com/docs](https://mindwell-ai-1.onrender.com/docs) |
 
-- Interactive 12-factor student wellness assessment
-- Real Scikit-learn model inference through a REST API
-- Validated request and response schemas
-- Dataset percentile and personalized wellness insights
-- Responsive interface with React, Three.js, and Framer Motion
-- Local assessment history with no account or database required
-- Educational disclaimer clearly displayed throughout the application
-- Swagger/OpenAPI documentation and automated API tests
+## Project Overview
+
+Students' routines can involve many factors—from sleep and activity to study demands and social media habits. MindWell AI provides a structured way to reflect on those reported habits and see a model-generated score based on patterns in the project's student survey dataset.
+
+The user completes a multi-step assessment in the frontend. The frontend sends the form data to the backend's prediction endpoint. FastAPI validates the request, the prediction service prepares the features expected by the saved model pipeline, and the Random Forest regressor generates a score. The result page displays that score, dataset context, and general wellness suggestions returned by the API.
+
+## Key Features
+
+- Guided student information and lifestyle assessment.
+- Mental health score prediction through a trained machine learning model.
+- Results view with the predicted score, dataset percentile/context, and wellness insights.
+- Dashboard for reviewing saved assessments and habit trends.
+- Assessment history stored in the user's browser; no account or application database is required.
+- Separate wellness guide with general suggestions for sleep, stress, movement, and digital habits.
+- Interactive API documentation provided by FastAPI.
 
 ## Technology Stack
 
-| Layer | Technology |
+| Area | Technologies |
 |---|---|
-| Frontend | React 18, Vite, React Router, Tailwind CSS |
-| Visualization | Three.js, React Three Fiber, Drei, Recharts |
-| Animation | Framer Motion |
+| Frontend | React 18, JavaScript, Vite, React Router, Tailwind CSS |
+| User interface and charts | Framer Motion, Three.js / React Three Fiber, Recharts |
 | Backend | Python, FastAPI, Pydantic, Uvicorn |
-| Machine Learning | Scikit-learn, Pandas, NumPy, Joblib |
-| Testing | Pytest, FastAPI TestClient |
-| Deployment | Vercel and Render-compatible |
+| Machine learning and data | Scikit-learn, Pandas, NumPy, Joblib |
+| Deployment | Vercel (frontend), Render (backend) |
 
-## System Overview
+## Machine Learning
 
-```text
-React / Vite Frontend
-        |
-        | HTTP: /api/*
-        v
-FastAPI Backend
-        |
-        | Pydantic validation
-        v
-Prediction Service
-        |
-        | Joblib
-        v
-Random Forest Pipeline
-```
+MindWell AI uses a trained `RandomForestRegressor` in a serialized Scikit-learn pipeline. The model artifact is `Mental_Health_Model.pkl`; the source dataset is `Student Social Media And Mental Health Impact.csv`. The exploratory and training notebook is `PredictingStudentMentalHealth.ipynb`.
 
-The frontend uses the Vite development proxy for `/api` requests. In production, `VITE_API_URL` is used to connect the frontend to the deployed backend.
+The prediction target is `Mental_Health_Score`. The assessment supplies the following 12 features:
 
-## Machine Learning Model
-
-The original model and research assets are retained in the repository root:
-
-| Asset | Description |
+| Feature group | Inputs |
 |---|---|
-| `Mental_Health_Model.pkl` | Scikit-learn pipeline containing preprocessing and `RandomForestRegressor(random_state=42)` |
-| `Student Social Media And Mental Health Impact.csv` | Source dataset containing 5,000 records and 4,998 unique records |
-| `PredictingStudentMentalHealth.ipynb` | Exploration, preprocessing, model comparison, and training notebook |
+| Student profile | Age, gender, country, academic level |
+| Digital habits | Most-used platform, purpose of use, average daily usage hours, daily phone unlocks |
+| Daily routine | Study hours, physical activity hours, sleep hours per night |
+| Self-reported wellbeing | Stress level |
 
-The training results reported by the project are:
+The API schema validates the submitted values and categories. The prediction service maps the country input to the country grouping expected by the saved model pipeline, then arranges the feature values in the pipeline's expected order before inference. The model pipeline is loaded when the backend starts. The response includes a predicted score and, when the dataset is available, context such as its percentile within the dataset's scores.
 
-- **Test R-squared:** `0.881`
-- **Mean absolute error:** `0.306`
-- **Target:** `Mental_Health_Score`
-- **Observed target range:** `3.6`–`9.4`
+No accuracy, R², MAE, RMSE, or other model evaluation results are reported here.
 
-> Model metrics describe the supplied dataset and do not guarantee accuracy for every real-world population.
+## System Architecture
 
-### Assessment Inputs
-
-The API accepts 12 inputs:
-
-| Category | Features |
-|---|---|
-| Demographics | Age, Gender, Country |
-| Academic profile | Academic Level, Study Hours |
-| Digital habits | Most Used Platform, Purpose of Use, Daily Usage Hours, Daily Unlocks |
-| Wellbeing factors | Physical Activity Hours, Sleep Hours, Stress Level |
-
-Countries outside the 10 most frequent groups in the dataset are mapped to `Other`.
-
-## API Endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/api/health` | Check API and loaded asset status |
-| `GET` | `/api/model-info` | Retrieve model metadata, valid categories, and dataset statistics |
-| `POST` | `/api/predict` | Generate a validated mental health score estimate |
-| `GET` | `/docs` | Interactive Swagger documentation |
-| `GET` | `/openapi.json` | OpenAPI specification |
-
-Example prediction request:
-
-```json
-{
-  "Age": 21,
-  "Gender": "Male",
-  "Country": "India",
-  "Academic_Level": "Undergraduate",
-  "Most_Used_Platform": "Instagram",
-  "Purpose_Of_Use": "Entertainment",
-  "Avg_Daily_Usage_Hours": 4.0,
-  "Daily_Unlocks": 134,
-  "Study_Hours": 4.5,
-  "Physical_Activity_Hours": 2.2,
-  "Sleep_Hours_Per_Night": 7.0,
-  "Stress_Level": "Medium"
-}
+```mermaid
+flowchart LR
+    U[User] --> RF[React Frontend]
+    RF -->|Assessment request| API[FastAPI Backend]
+    API --> PP[Input Validation and Preprocessing]
+    PP --> ML[Trained Random Forest Model]
+    ML --> PR[Prediction Result]
+    PR --> RF
 ```
-
-## Running Locally
-
-### Prerequisites
-
-- Python 3.11 or newer
-- Node.js 18 or newer
-- npm
-
-### 1. Clone the repository
-
-```powershell
-git clone https://github.com/manaswinialakunta08/mindwell-ai.git
-cd mindwell-ai
-```
-
-### 2. Start the backend
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r backend\requirements.txt
-python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Backend URLs:
-
-- API: `http://127.0.0.1:8000`
-- Swagger UI: `http://127.0.0.1:8000/docs`
-- Health check: `http://127.0.0.1:8000/api/health`
-
-### 3. Start the frontend
-
-Open a second terminal:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
-The Vite development server proxies `/api` requests to `http://127.0.0.1:8000`. No frontend environment variable is required for local development.
-
-## Environment Configuration
-
-Backend `.env` values:
-
-```dotenv
-CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-MODEL_PATH=./Mental_Health_Model.pkl
-DATASET_PATH=./Student Social Media And Mental Health Impact.csv
-```
-
-Frontend production `.env` values:
-
-```dotenv
-VITE_API_URL=https://your-render-service.onrender.com
-```
-
-Templates are provided in `.env.example` and `frontend/.env.example`.
-
-## Testing
-
-Run the backend test suite from the repository root:
-
-```powershell
-python -m pytest backend\tests -v
-```
-
-Create a production frontend bundle:
-
-```powershell
-cd frontend
-npm run build
-```
-
-## Deployment
-
-### Backend on Render
-
-1. Create a new Render Web Service from this repository.
-2. Set the root directory to the repository root.
-3. Use `pip install -r backend/requirements.txt` as the build command.
-4. Use `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` as the start command.
-5. Set `CORS_ORIGINS` to the deployed frontend origin.
-
-### Frontend on Vercel
-
-1. Import the repository into Vercel.
-2. Set the root directory to `frontend`.
-3. Use the Vite framework preset.
-4. Set `VITE_API_URL` to the deployed Render service URL.
-
-The frontend includes SPA route rewrites in `frontend/vercel.json`.
 
 ## Project Structure
 
 ```text
 mindwell-ai/
 ├── backend/
+│   ├── __init__.py
 │   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── health.py
+│   │   ├── model_info.py
+│   │   └── prediction.py
 │   ├── schemas/
+│   │   ├── __init__.py
+│   │   └── prediction_schema.py
 │   ├── services/
+│   │   ├── __init__.py
+│   │   ├── model_loader.py
+│   │   └── prediction_service.py
 │   ├── tests/
+│   │   └── test_api.py
 │   ├── config.py
 │   ├── main.py
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
+│   │   ├── assets/
+│   │   │   └── human-brain.jpg
 │   │   ├── components/
+│   │   │   ├── three/
+│   │   │   │   ├── HumanBrainScene.jsx
+│   │   │   │   └── ThreeCanvasShell.jsx
+│   │   │   ├── Footer.jsx
+│   │   │   ├── Navbar.jsx
+│   │   │   └── PageTransition.jsx
+│   │   ├── hooks/
+│   │   │   └── useAssessmentHistory.js
 │   │   ├── layouts/
-│   │   └── pages/
+│   │   │   └── MainLayout.jsx
+│   │   ├── pages/
+│   │   │   ├── AboutPage.jsx
+│   │   │   ├── AssessmentPage.jsx
+│   │   │   ├── DashboardPage.jsx
+│   │   │   ├── HomePage.jsx
+│   │   │   ├── ResultsPage.jsx
+│   │   │   └── WellnessPage.jsx
+│   │   ├── services/
+│   │   │   ├── api.js
+│   │   │   └── storage.js
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── index.html
+│   ├── package-lock.json
 │   ├── package.json
+│   ├── postcss.config.js
+│   ├── tailwind.config.js
+│   ├── vercel.json
 │   └── vite.config.js
 ├── Mental_Health_Model.pkl
 ├── PredictingStudentMentalHealth.ipynb
 ├── Student Social Media And Mental Health Impact.csv
 ├── .env.example
+├── .gitignore
 └── README.md
 ```
 
-## Privacy and Safety
+## Installation and Setup
 
-- Assessment history is stored in the browser rather than on a central database.
-- The application does not require registration or authentication.
-- Do not enter real names, identifiers, or sensitive personal information into the assessment.
-- Results should not replace professional mental health support or clinical assessment.
+### Prerequisites
 
-## Contributing
+- Python 3.11 or newer
+- Node.js and npm
+- Git
 
-Contributions are welcome. Before submitting a pull request:
+### 1. Clone the repository
 
-1. Create a focused branch for the change.
-2. Run the backend tests.
-3. Build the frontend successfully.
-4. Document any new environment variables or API behavior.
+```powershell
+git clone https://github.com/manaswinialakunta08/mindwell-ai.git
+Set-Location mindwell-ai
+```
 
+### 2. Create the backend environment and install dependencies
+
+From the repository root, run:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r backend\requirements.txt
+```
+
+### 3. Start the FastAPI backend
+
+Keep the terminal at the repository root:
+
+```powershell
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+The backend expects the model and dataset files in the repository root by default. Local API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+### 4. Install and start the frontend
+
+Open a second PowerShell terminal:
+
+```powershell
+Set-Location mindwell-ai\frontend
+npm ci
+npm run dev
+```
+
+Open the local Vite URL shown in the terminal (by default, [http://localhost:5173](http://localhost:5173)). During local development, Vite proxies `/api` requests to the backend at `http://127.0.0.1:8000`.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Reports service status and whether the model and dataset loaded. |
+| `GET` | `/api/model-info` | Returns model and target names, expected features, categorical options, and dataset summary. |
+| `POST` | `/api/predict` | Validates an assessment and returns a score prediction with dataset context and wellness insights. |
+
+The API docs at [`/docs`](https://mindwell-ai-1.onrender.com/docs) provide interactive request schemas and response examples. The prediction endpoint accepts the 12 assessment inputs listed in [Machine Learning](#machine-learning); invalid inputs are rejected by request validation.
+
+## Deployment
+
+### Backend — Render
+
+Create a Render Web Service for the repository with the repository root as its root directory. Install backend dependencies with:
+
+```text
+pip install -r backend/requirements.txt
+```
+
+Use the following start command:
+
+```text
+python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+```
+
+Configure the backend's allowed CORS origins to include the deployed frontend origin. The running backend is available at [https://mindwell-ai-1.onrender.com](https://mindwell-ai-1.onrender.com).
+
+### Frontend — Vercel
+
+Import the repository into Vercel and set the project root directory to `frontend`. Use the Vite build command (`npm run build`) and the generated `dist` directory as the output. Set the frontend's `VITE_API_URL` deployment environment variable to the Render backend origin. The repository includes `frontend/vercel.json` for client-side route rewrites.
+
+## Disclaimer
+
+MindWell AI produces an estimate from self-reported lifestyle inputs and patterns in a student survey dataset. Results are informational and educational only. They are not a clinical assessment, diagnosis, or treatment recommendation, and must not be used as a substitute for advice or care from a qualified mental health professional. If you have concerns about your mental health, contact a qualified healthcare professional or an appropriate support service.
+
+## License
+
+No license is currently specified. Add a license before using or distributing this project outside the repository owner.
