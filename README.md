@@ -254,6 +254,3 @@ Contributions are welcome. Before submitting a pull request:
 3. Build the frontend successfully.
 4. Document any new environment variables or API behavior.
 
-## License
-
-No license is currently specified. Add a license before using or distributing this project outside the repository owner.
