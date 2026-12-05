@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-beige: #f5efe6;
+  --accent-terracotta: #c98268;
+  --accent-peach: #e8d5c5;
+  --accent-sage: #a9aa91;
+  --text-taupe: #8c796b;
+  --text-charcoal: #443b36;
+  --surface-soft: #fffcf8;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #f5efe6;
+  color: #443b36;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 12% 8%, rgba(232, 213, 197, 0.55), transparent 44%),
+    radial-gradient(circle at 88% 12%, rgba(169, 170, 145, 0.22), transparent 42%),
+    radial-gradient(circle at 50% 92%, rgba(201, 130, 104, 0.12), transparent 48%),
+    #f5efe6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Soft natural linen texture overlay */
+.organic-linen {
+  background-image: radial-gradient(rgba(140, 121, 107, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Editorial soft white card with gentle glass warmth */
+.organic-card {
+  background: rgba(255, 252, 248, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(232, 213, 197, 0.9);
+  box-shadow: 0 14px 38px -14px rgba(68, 59, 54, 0.09);
+}
+
+.organic-card-hover {
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.organic-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(201, 130, 104, 0.45);
+  box-shadow: 0 20px 44px -14px rgba(201, 130, 104, 0.16);
+}
+
+/* Terracotta editorial highlight text */
+.text-terra-gradient {
+  background: linear-gradient(135deg, #c98268 0%, #9f5d47 65%, #7a7c64 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Gentle terracotta range slider */
+input[type='range'].terra-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e8d5c5 0%, #c98268 100%);
+  outline: none;
+}
+
+input[type='range'].terra-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #c98268;
+  border: 3px solid #fffcf8;
+  box-shadow: 0 4px 12px rgba(68, 59, 54, 0.2);
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+input[type='range'].terra-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #b26c52;
+}
+
+/* Subtle warm scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5efe6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8c3b2;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c98268;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
