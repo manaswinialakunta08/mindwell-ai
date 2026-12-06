@@ -67,27 +67,36 @@ const SECTION_TITLES = [
   'Review Your Answers',
 ];
 
+const createEmptyForm = () => ({
+  Age: '',
+  Gender: '',
+  Country: '',
+  Academic_Level: '',
+  Most_Used_Platform: '',
+  Purpose_Of_Use: '',
+  Avg_Daily_Usage_Hours: '',
+  Daily_Unlocks: '',
+  Study_Hours: '',
+  Physical_Activity_Hours: '',
+  Sleep_Hours_Per_Night: '',
+  Stress_Level: '',
+});
+
+const isBlank = (val) => val === '' || val === null || val === undefined;
+
 export default function AssessmentPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [countries, setCountries] = useState(DEFAULT_COUNTRIES);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [form, setForm] = useState(createEmptyForm);
 
-  const [form, setForm] = useState({
-    Age: 21,
-    Gender: 'Female',
-    Country: 'USA',
-    Academic_Level: 'Undergraduate',
-    Most_Used_Platform: 'Instagram',
-    Purpose_Of_Use: 'Entertainment',
-    Avg_Daily_Usage_Hours: 4.5,
-    Daily_Unlocks: 140,
-    Study_Hours: 3.5,
-    Physical_Activity_Hours: 1.5,
-    Sleep_Hours_Per_Night: 7.0,
-    Stress_Level: 'Medium',
-  });
+  useEffect(() => {
+    setForm(createEmptyForm());
+    setStep(1);
+    setError('');
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -111,6 +120,7 @@ export default function AssessmentPage() {
 
   const validateStep = (targetStep) => {
     if (targetStep === 1) {
+      if (isBlank(form.Age)) return 'Please enter your age.';
       const age = Number(form.Age);
       if (!Number.isInteger(age) || age < 15 || age > 60) {
         return 'Please enter an age between 15 and 60.';
@@ -122,25 +132,46 @@ export default function AssessmentPage() {
       }
     }
     if (targetStep === 2) {
+      if (!PLATFORMS.includes(form.Most_Used_Platform)) {
+        return 'Please select your most used platform.';
+      }
+      if (!PURPOSES.includes(form.Purpose_Of_Use)) {
+        return 'Please select your main purpose of use.';
+      }
+      if (isBlank(form.Avg_Daily_Usage_Hours)) {
+        return 'Please enter your daily social media hours.';
+      }
       const usage = Number(form.Avg_Daily_Usage_Hours);
-      const unlocks = Number(form.Daily_Unlocks);
       if (Number.isNaN(usage) || usage < 0 || usage > 24) {
         return 'Daily social media hours must be between 0 and 24.';
       }
+      if (isBlank(form.Daily_Unlocks)) {
+        return 'Please enter your daily phone unlocks.';
+      }
+      const unlocks = Number(form.Daily_Unlocks);
       if (!Number.isInteger(unlocks) || unlocks < 0 || unlocks > 1000) {
-        return 'Daily phone unlocks must be between 0 and 1000.';
+        return 'Daily phone unlocks must be a whole number between 0 and 1000.';
       }
     }
     if (targetStep === 3) {
+      if (isBlank(form.Study_Hours)) {
+        return 'Please enter your daily study hours.';
+      }
       const study = Number(form.Study_Hours);
-      const activity = Number(form.Physical_Activity_Hours);
-      const sleep = Number(form.Sleep_Hours_Per_Night);
       if (Number.isNaN(study) || study < 0 || study > 24) {
         return 'Daily study hours must be between 0 and 24.';
       }
+      if (isBlank(form.Physical_Activity_Hours)) {
+        return 'Please enter your daily physical activity hours.';
+      }
+      const activity = Number(form.Physical_Activity_Hours);
       if (Number.isNaN(activity) || activity < 0 || activity > 24) {
         return 'Daily physical activity hours must be between 0 and 24.';
       }
+      if (isBlank(form.Sleep_Hours_Per_Night)) {
+        return 'Please enter your nightly sleep hours.';
+      }
+      const sleep = Number(form.Sleep_Hours_Per_Night);
       if (Number.isNaN(sleep) || sleep < 0 || sleep > 24) {
         return 'Nightly sleep hours must be between 0 and 24.';
       }
@@ -234,6 +265,8 @@ export default function AssessmentPage() {
         {/* Distraction-Free Soft White Form Card */}
         <form
           onSubmit={handleSubmit}
+          autoComplete="off"
+          noValidate
           className="organic-card rounded-[2rem] p-7 sm:p-10 space-y-6"
         >
           {error && (
@@ -275,9 +308,11 @@ export default function AssessmentPage() {
                       type="number"
                       min={15}
                       max={60}
+                      placeholder="Enter age (e.g. 20)"
                       value={form.Age}
-                      onChange={(e) => updateField('Age', parseInt(e.target.value, 10) || '')}
-                      className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] focus:outline-none focus:border-[#C98268]"
+                      onChange={(e) => updateField('Age', e.target.value)}
+                      autoComplete="off"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] placeholder-[#8C796B]/60 focus:outline-none focus:border-[#C98268]"
                       required
                     />
                   </div>
@@ -290,8 +325,13 @@ export default function AssessmentPage() {
                       id="field-gender"
                       value={form.Gender}
                       onChange={(e) => updateField('Gender', e.target.value)}
+                      autoComplete="off"
                       className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] focus:outline-none focus:border-[#C98268]"
+                      required
                     >
+                      <option value="" disabled>
+                        Select gender
+                      </option>
                       {GENDERS.map((g) => (
                         <option key={g} value={g}>
                           {g}
@@ -310,8 +350,13 @@ export default function AssessmentPage() {
                       id="field-country"
                       value={form.Country}
                       onChange={(e) => updateField('Country', e.target.value)}
+                      autoComplete="off"
                       className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] focus:outline-none focus:border-[#C98268]"
+                      required
                     >
+                      <option value="" disabled>
+                        Select country
+                      </option>
                       {countries.map((c) => (
                         <option key={c} value={c}>
                           {c}
@@ -328,8 +373,13 @@ export default function AssessmentPage() {
                       id="field-academic"
                       value={form.Academic_Level}
                       onChange={(e) => updateField('Academic_Level', e.target.value)}
+                      autoComplete="off"
                       className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] focus:outline-none focus:border-[#C98268]"
+                      required
                     >
+                      <option value="" disabled>
+                        Select stage of study
+                      </option>
                       {ACADEMIC_LEVELS.map((lvl) => (
                         <option key={lvl} value={lvl}>
                           {lvl}
@@ -368,8 +418,13 @@ export default function AssessmentPage() {
                       id="field-platform"
                       value={form.Most_Used_Platform}
                       onChange={(e) => updateField('Most_Used_Platform', e.target.value)}
+                      autoComplete="off"
                       className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] focus:outline-none focus:border-[#C98268]"
+                      required
                     >
+                      <option value="" disabled>
+                        Select platform
+                      </option>
                       {PLATFORMS.map((p) => (
                         <option key={p} value={p}>
                           {p}
@@ -386,8 +441,13 @@ export default function AssessmentPage() {
                       id="field-purpose"
                       value={form.Purpose_Of_Use}
                       onChange={(e) => updateField('Purpose_Of_Use', e.target.value)}
+                      autoComplete="off"
                       className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] focus:outline-none focus:border-[#C98268]"
+                      required
                     >
+                      <option value="" disabled>
+                        Select main purpose
+                      </option>
                       {PURPOSES.map((p) => (
                         <option key={p} value={p}>
                           {p}
@@ -397,44 +457,43 @@ export default function AssessmentPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <label htmlFor="field-usage" className="text-sm font-medium text-[#443B36]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label htmlFor="field-usage" className="block text-sm font-medium text-[#443B36]">
                       Hours per day on social media
                     </label>
-                    <span className="px-3 py-1 rounded-full bg-[#E8D5C5]/70 text-xs font-medium text-[#443B36]">
-                      {Number(form.Avg_Daily_Usage_Hours).toFixed(1)} hours
-                    </span>
+                    <input
+                      id="field-usage"
+                      type="number"
+                      min={0}
+                      max={24}
+                      step={0.1}
+                      placeholder="e.g. 3.5"
+                      value={form.Avg_Daily_Usage_Hours}
+                      onChange={(e) => updateField('Avg_Daily_Usage_Hours', e.target.value)}
+                      autoComplete="off"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] placeholder-[#8C796B]/60 focus:outline-none focus:border-[#C98268]"
+                      required
+                    />
                   </div>
-                  <input
-                    id="field-usage"
-                    type="range"
-                    min={0}
-                    max={16}
-                    step={0.1}
-                    value={form.Avg_Daily_Usage_Hours}
-                    onChange={(e) =>
-                      updateField('Avg_Daily_Usage_Hours', parseFloat(e.target.value))
-                    }
-                    className="terra-slider"
-                  />
-                </div>
 
-                <div className="space-y-2">
-                  <label htmlFor="field-unlocks" className="block text-sm font-medium text-[#443B36]">
-                    Roughly how many times a day do you unlock your phone?
-                  </label>
-                  <input
-                    id="field-unlocks"
-                    type="number"
-                    min={0}
-                    max={1000}
-                    value={form.Daily_Unlocks}
-                    onChange={(e) =>
-                      updateField('Daily_Unlocks', parseInt(e.target.value, 10) || 0)
-                    }
-                    className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] focus:outline-none focus:border-[#C98268]"
-                  />
+                  <div className="space-y-2">
+                    <label htmlFor="field-unlocks" className="block text-sm font-medium text-[#443B36]">
+                      Daily phone unlocks
+                    </label>
+                    <input
+                      id="field-unlocks"
+                      type="number"
+                      min={0}
+                      max={1000}
+                      placeholder="e.g. 120"
+                      value={form.Daily_Unlocks}
+                      onChange={(e) => updateField('Daily_Unlocks', e.target.value)}
+                      autoComplete="off"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] placeholder-[#8C796B]/60 focus:outline-none focus:border-[#C98268]"
+                      required
+                    />
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -446,7 +505,7 @@ export default function AssessmentPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -8 }}
                 transition={{ duration: 0.2 }}
-                className="space-y-6"
+                className="space-y-5"
               >
                 <div className="space-y-1">
                   <h2 className="font-serif text-2xl font-semibold text-[#443B36]">
@@ -457,71 +516,63 @@ export default function AssessmentPage() {
                   </p>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <label htmlFor="field-study" className="text-sm font-medium text-[#443B36]">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label htmlFor="field-study" className="block text-sm font-medium text-[#443B36]">
                       How many hours a day do you usually study?
                     </label>
-                    <span className="px-3 py-1 rounded-full bg-[#E8D5C5]/70 text-xs font-medium text-[#443B36]">
-                      {Number(form.Study_Hours).toFixed(1)} hours
-                    </span>
+                    <input
+                      id="field-study"
+                      type="number"
+                      min={0}
+                      max={24}
+                      step={0.1}
+                      placeholder="e.g. 4.0"
+                      value={form.Study_Hours}
+                      onChange={(e) => updateField('Study_Hours', e.target.value)}
+                      autoComplete="off"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] placeholder-[#8C796B]/60 focus:outline-none focus:border-[#C98268]"
+                      required
+                    />
                   </div>
-                  <input
-                    id="field-study"
-                    type="range"
-                    min={0}
-                    max={14}
-                    step={0.1}
-                    value={form.Study_Hours}
-                    onChange={(e) => updateField('Study_Hours', parseFloat(e.target.value))}
-                    className="terra-slider"
-                  />
-                </div>
 
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <label htmlFor="field-activity" className="text-sm font-medium text-[#443B36]">
+                  <div className="space-y-2">
+                    <label htmlFor="field-activity" className="block text-sm font-medium text-[#443B36]">
                       How many hours are you physically active each day?
                     </label>
-                    <span className="px-3 py-1 rounded-full bg-[#E8D5C5]/70 text-xs font-medium text-[#443B36]">
-                      {Number(form.Physical_Activity_Hours).toFixed(1)} hours
-                    </span>
+                    <input
+                      id="field-activity"
+                      type="number"
+                      min={0}
+                      max={24}
+                      step={0.1}
+                      placeholder="e.g. 1.5"
+                      value={form.Physical_Activity_Hours}
+                      onChange={(e) => updateField('Physical_Activity_Hours', e.target.value)}
+                      autoComplete="off"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] placeholder-[#8C796B]/60 focus:outline-none focus:border-[#C98268]"
+                      required
+                    />
                   </div>
-                  <input
-                    id="field-activity"
-                    type="range"
-                    min={0}
-                    max={8}
-                    step={0.1}
-                    value={form.Physical_Activity_Hours}
-                    onChange={(e) =>
-                      updateField('Physical_Activity_Hours', parseFloat(e.target.value))
-                    }
-                    className="terra-slider"
-                  />
-                </div>
 
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <label htmlFor="field-sleep" className="text-sm font-medium text-[#443B36]">
+                  <div className="space-y-2">
+                    <label htmlFor="field-sleep" className="block text-sm font-medium text-[#443B36]">
                       How many hours of sleep do you get most nights?
                     </label>
-                    <span className="px-3 py-1 rounded-full bg-[#E8D5C5]/70 text-xs font-medium text-[#443B36]">
-                      {Number(form.Sleep_Hours_Per_Night).toFixed(1)} hours
-                    </span>
+                    <input
+                      id="field-sleep"
+                      type="number"
+                      min={0}
+                      max={24}
+                      step={0.1}
+                      placeholder="e.g. 7.5"
+                      value={form.Sleep_Hours_Per_Night}
+                      onChange={(e) => updateField('Sleep_Hours_Per_Night', e.target.value)}
+                      autoComplete="off"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#F5EFE6]/70 border border-[#E8D5C5] text-[#443B36] placeholder-[#8C796B]/60 focus:outline-none focus:border-[#C98268]"
+                      required
+                    />
                   </div>
-                  <input
-                    id="field-sleep"
-                    type="range"
-                    min={2}
-                    max={12}
-                    step={0.1}
-                    value={form.Sleep_Hours_Per_Night}
-                    onChange={(e) =>
-                      updateField('Sleep_Hours_Per_Night', parseFloat(e.target.value))
-                    }
-                    className="terra-slider"
-                  />
                 </div>
               </motion.div>
             )}
